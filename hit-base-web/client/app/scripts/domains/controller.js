@@ -166,6 +166,7 @@ angular.module('domains')
             modalInstance.result.then(
                 function (result) {
                     if (result) {
+                        $scope.loadingAction = true;
                         DomainsManager.delete($scope.userDomain.id).then(function (response) {
                             $scope.userDomain = null;
                             $scope.originalUserDomain = null;
