@@ -21,14 +21,26 @@
 	<!-- <Manager pathname="" /> -->
 
 
+	<!-- The load balancer speaks https to the visitor and plain http to this
+	     container. Without this the application sees http in the scheme of
+	     every request. Tomcat's default trusted-proxy range covers the VPC. -->
+	<Valve className="org.apache.catalina.valves.RemoteIpValve"
+		protocolHeader="X-Forwarded-Proto" remoteIpHeader="X-Forwarded-For" />
+
+	<!-- DBCP2 names. Tomcat 9 ignores maxActive and maxWait, which left each
+	     pool at 8 connections with an unbounded wait. -->
 	<Resource auth="Container"
-		driverClassName="com.mysql.jdbc.Driver" maxActive="100" maxIdle="30"
-		maxWait="10000" name="jdbc/base_tool_account_jndi"
+		driverClassName="com.mysql.jdbc.Driver" maxTotal="10" maxIdle="10"
+		maxWaitMillis="10000" validationQuery="SELECT 1" validationQueryTimeout="5"
+		removeAbandonedOnBorrow="true" removeAbandonedTimeout="300" logAbandoned="true"
+		name="jdbc/base_tool_account_jndi"
 		password="db_password" type="javax.sql.DataSource"
 		url="jdbc:mysql://container-mysql:3306/gvt_account" username="gvt" />
 	<Resource auth="Container"
-		driverClassName="com.mysql.jdbc.Driver" maxActive="100" maxIdle="30"
-		maxWait="10000" name="jdbc/base_tool_jndi" password="db_password"
+		driverClassName="com.mysql.jdbc.Driver" maxTotal="20" maxIdle="10"
+		maxWaitMillis="10000" validationQuery="SELECT 1" validationQueryTimeout="5"
+		removeAbandonedOnBorrow="true" removeAbandonedTimeout="300" logAbandoned="true"
+		name="jdbc/base_tool_jndi" password="db_password"
 		type="javax.sql.DataSource"
 		url="jdbc:mysql://container-mysql:3306/gvt" username="gvt" />
 
